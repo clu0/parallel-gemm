@@ -33,8 +33,3 @@ qkv_out, x_full = qkv(x_shard, w_qkv)
 gate_up_out, h_full = gate_up(h_shard, w_gate_up)
 y_shard = down(activations, w_down, residual=residual_shard)
 ```
-
-- Use contiguous, 16-byte aligned BF16 tensors. `M/P` and `N` must be multiples of 256, and `K` a multiple of 512.
-- Run in eager mode on the stream used for construction. The operators implement forward computation only.
-- GEMM-RS reuses its output on the next call. BF16 additions can arrive in different orders.
-- AG-GEMM returns a fresh output and a view of the gathered input. Two buffers alternate. Write directly into `op.input_buffer()` to skip the local input copy. Clone a workspace view if you need to keep it beyond reuse.
